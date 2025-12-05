@@ -1,5 +1,6 @@
 import numpy as np
 import os,time
+import scipy.io.netcdf as NC
 from bitsea.commons.dataextractor import DataExtractor
 import netCDF4
 
@@ -274,7 +275,7 @@ def WriteBigAve(Mask,N1pfile, outfile, VARS):
         ncvar=ncOUT.createVariable(var,'f',(var,))
         ncvar[:]=nc.variables[var].data.copy()
         setattr(ncvar,"actual_range",nc.variables[var].actual_range)
-        setattr(ncvar,"units"       ,nc.variables[var].units)
+        setattr(ncvar,"units"       ,*nc.variables[var].units)
     nc.close()
 
     setattr(ncOUT.variables['lon'],"long_name","Longitude")    

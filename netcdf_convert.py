@@ -57,19 +57,14 @@ from bitsea.commons.mask import Mask
 import numpy as np
 from datetime import datetime
 from bitsea.commons.utils import addsep, file2stringlist
+from bitsea.utilities.mpi_serial_interface import get_mpi_communicator
 
+from mpi4py import MPI
 
+comm  = get_mpi_communicator()
+rank  = comm.Get_rank()
+nranks =comm.size
 
-try:
-    from mpi4py import MPI
-    comm  = MPI.COMM_WORLD
-    rank  = comm.Get_rank()
-    nranks =comm.size
-    isParallel = True
-except:
-    rank   = 0
-    nranks = 1
-    isParallel = False
 
 def readFrame_from_file(filename,Frame,shape):
     jpk,jpj,jpi=shape
@@ -86,7 +81,7 @@ OUTDIR=addsep(args.outputdir)
 dateformat="%Y%m%d-%H:%M:%S"
 
 
-TheMask = Mask(args.maskfile)
+TheMask = Mask.from_file(args.maskfile)
 VARLIST= file2stringlist(args.varlist)
 timelist=file2stringlist(args.timelist)
 
@@ -97,7 +92,7 @@ ALL_INDEXES = np.arange((len(timelist)))
 local_INDEXES = ALL_INDEXES[rank::nranks]
 
 
-for var in VARLIST:    
+for var in VARLIST:
     for it in local_INDEXES:
         t = timelist[it]
         if args.freq =='hourly': inputfile = "%s%s.%010d.data" %(INPUTDIR,var, (it+1)*TimeSteps_in_h)

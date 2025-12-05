@@ -1,5 +1,5 @@
 import argparse
-from utilities.argparse_types import date_from_str, existing_dir_path, \
+from bitsea.utilities.argparse_types import date_from_str, existing_dir_path, \
     existing_file_path
 
 
@@ -56,20 +56,17 @@ args = argument()
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from commons.Timelist import TimeList
-from commons.mask import Mask
-from utilities.mpi_serial_interface import get_mpi_communicator
+from bitsea.commons.Timelist import TimeList
+from bitsea.commons.mask import Mask
+from bitsea.utilities.mpi_serial_interface import get_mpi_communicator
 
-from commons.dataextractor import DataExtractor
-from layer_integral.mapbuilder import MapBuilder
-from commons.layer import Layer
+from bitsea.commons.dataextractor import DataExtractor
+from bitsea.layer_integral.mapbuilder import MapBuilder
+from bitsea.commons.layer import Layer
 
 from map_gen import Map_object
 
-try:
-    import mpi4py
-except:
-    pass
+from mpi4py import MPI
 
 comm = get_mpi_communicator()
 rank = comm.Get_rank()
@@ -86,7 +83,7 @@ else:
 
 dateformat = "%Y%m%d-%H:%M:%S"
 
-TheMask = Mask(args.maskfile)
+TheMask = Mask.from_file(args.maskfile)
 jpk, jpj, jpi = TheMask.shape
 plotlistfile = args.plotlistfile
 
@@ -115,8 +112,8 @@ for p in mb._MapBuilder__plotlist:
                 V2d = MapBuilder.get_layer_average(DeV, layer)
 
                 clim = p.climlist[il] #(0.0, 0.4)
-                Udict={'varname':'U', 'longname':'Zonal velocity',      'clim':clim, 'layer':layer, 'data':U2d, 'date':datestr,'units':'m s⁻¹'}
-                Vdict={'varname':'V', 'longname':'Meridional velocity', 'clim':clim, 'layer':layer, 'data':V2d, 'date':datestr,'units':'m s⁻¹'}
+                Udict={'varname':'U', 'longname':'Zonal velocity',      'clim':clim, 'layer': str(layer), 'data':U2d, 'date':datestr,'units':'m s⁻¹'}
+                Vdict={'varname':'V', 'longname':'Meridional velocity', 'clim':clim, 'layer': str(layer), 'data':V2d, 'date':datestr,'units':'m s⁻¹'}
                 fig, ax=map_obj.quiver_plotter_basemap_hourly(Udict, Vdict, TheMask)
                 outfile_name = "ave.{:0>2}.{}.{}.png".format(frame_index, p.varname, layer.string())
                 outfile = args.outputdir / outfile_name
@@ -138,7 +135,7 @@ for p in mb._MapBuilder__plotlist:
                 map2d = MapBuilder.get_layer_average(De, layer)
 
                 clim = p.climlist[il]
-                mapdict={'varname':p.varname, 'longname':p.longvarname(), 'clim':clim, 'layer':layer, 'data':map2d, 'date':datestr,'units':p.units()}
+                mapdict={'varname':p.varname, 'longname':p.longvarname(), 'clim':clim, 'layer': str(layer), 'data':map2d, 'date':datestr,'units':p.units()}
                 fig,ax=map_obj.map_plotter_basemap_hourly(mapdict, TheMask)
                 outfile_name = "ave.{:0>2}.{}.{}.png".format(frame_index, p.varname, layer.string())
                 outfile = args.outputdir / outfile_name

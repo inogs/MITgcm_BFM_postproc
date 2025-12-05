@@ -49,9 +49,9 @@ args = argument()
 import netCDF4
 import numpy as np
 import datetime,os
-from commons.utils import addsep, file2stringlist
-from commons.mask import Mask
-from commons.dataextractor import DataExtractor
+from bitsea.commons.utils import addsep, file2stringlist
+from bitsea.commons.mask import Mask
+from bitsea.commons.dataextractor import DataExtractor
 
 try:
     from mpi4py import MPI
@@ -73,7 +73,7 @@ maskfile = args.maskfile
 
 
 
-TheMask = Mask(maskfile,ylevelsmatvar="gphit", xlevelsmatvar="glamt")
+TheMask = Mask.from_file(maskfile,ylevels_var_name="gphit", xlevels_var_name="glamt")
 jpk, jpj, jpi = TheMask.shape
 nav_lev = TheMask.zlevels
 Lon = TheMask.xlevels[0,:].astype(np.float32)

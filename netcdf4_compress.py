@@ -33,18 +33,17 @@ args = argument()
 import netCDF4
 import numpy as np
 import os
-from commons.utils import addsep
 import glob
-from commons.netcdf4 import lon_dimension_name, lat_dimension_name, depth_dimension_name
+from bitsea.commons.netcdf4 import lon_dimension_name, lat_dimension_name, depth_dimension_name
+from bitsea.commons.utils import addsep
+from bitsea.utilities.mpi_serial_interface import get_mpi_communicator
 
-try:
-    from mpi4py import MPI
-    comm  = MPI.COMM_WORLD
-    rank  = comm.Get_rank()
-    nranks =comm.size
-except:
-    rank   = 0
-    nranks = 1
+from mpi4py import MPI
+comm  = get_mpi_communicator()
+
+rank  = comm.Get_rank()
+nranks =comm.size
+
 
 INPUTDIR  = addsep(args.inputdir)
 OUTPUTDIR = addsep(args.outputdir)
@@ -78,20 +77,19 @@ def WRITE_AVE(inputfile, outfile,var):
         ncvar = ncOUT.createVariable('depth'   ,'f', ('depth',))
         setattr(ncvar,'units','meter')
         setattr(ncvar,'positive','down')
-        ncvar[:]=np.array(ncIN[depth_orig_name])
-    
+        ncvar[:] = ncIN[depth_orig_name][:]
+
     ncvar = ncOUT.createVariable(lon_orig_name   ,'f',   (lon_orig_name,))
     setattr(ncvar,'units','degrees_east')
     setattr(ncvar,'long_name','Longitude')
-    ncvar[:]=np.array(ncIN[lon_orig_name])
+    ncvar[:] = ncIN[lon_orig_name][:]
 
     ncvar = ncOUT.createVariable(lat_orig_name   ,'f',   (lat_orig_name,))
     setattr(ncvar,'units','degrees_north')
     setattr(ncvar,'long_name','Latitude')
-    ncvar[:]=np.array(ncIN[lat_orig_name])
+    ncvar[:] = ncIN[lat_orig_name][:]
 
-
-    OUT = np.array(ncIN[var])
+    OUT = np.asarray(ncIN[var][:])
     if 'time' in ncIN.dimensions:
         if len(OUT.shape)==4:
             ncvar = ncOUT.createVariable(var, 'f', ('time','depth',lat_orig_name,lon_orig_name),zlib=True, fill_value=1.0e+20)

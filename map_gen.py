@@ -114,7 +114,7 @@ class Map_object(Basemap):
         Zm = np.ma.masked_invalid(map2d)
         cs=self.pcolormesh(maskobj.xlevels, maskobj.ylevels, Zm,cmap=cmap,latlon='true',shading='nearest',vmin=vmin,vmax=vmax)
 
-        layerstr=mapdict['layer'].__repr__().lower()
+        layerstr=str(mapdict['layer']).lower()
         self.datestr.annotate(ax, mapdict['date'])
         self.layerstr.annotate(ax,layerstr)
 
@@ -181,7 +181,7 @@ class Map_object(Basemap):
         #ColorMatrix = 1. - 1./(np.exp((Zm - 22/24*vmax)/0.001) + 1)
         qp = self.quiver(maskobj.xlevels[::spaceSteps, ::spaceSteps], maskobj.ylevels[::spaceSteps, ::spaceSteps], Um[::spaceSteps, ::spaceSteps], Vm[::spaceSteps, ::spaceSteps], latlon='true') #, ColorMatrix[::6, ::6], cmap = 'Greys_r', clim = mapdictU['clim']
 
-        layerstr=mapdictU['layer'].__repr__().lower()
+        layerstr=str(mapdictU['layer']).lower()
         self.datestr.annotate(ax, mapdictU['date'])
         self.layerstr.annotate(ax,layerstr)
 

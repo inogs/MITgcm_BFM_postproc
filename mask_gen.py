@@ -1,5 +1,5 @@
 import argparse
-from utilities.argparse_types import path_inside_an_existing_dir, \
+from bitsea.utilities.argparse_types import path_inside_an_existing_dir, \
     existing_dir_path, existing_file_path
 
 
@@ -7,7 +7,7 @@ def argument():
     parser = argparse.ArgumentParser(description = '''
     Generates adriatic complete meshmask.nc
     and another file with _noRivers suffix in the name
-    having tmask without rivers. It uses the river mask 
+    having tmask without rivers. It uses the river mask
     included in the mask produced in the A1 phase
     ''')
 
@@ -45,13 +45,13 @@ import netCDF4
 
 
 with netCDF4.Dataset(args.maskfile, 'r') as f:
-    tmask = np.array(f.variables['tmask'])
-    CellBottoms = np.array(f.variables['CellBottoms'])
-    nav_lev = np.array(f.variables['depth'])
+    tmask = np.asarray(f.variables['tmask'][:])
+    CellBottoms = np.asarray(f.variables['CellBottoms'][:])
+    nav_lev = np.asarray(f.variables['depth'][:])
 
     river_mask_available = 'rivermask' in f.variables
     if river_mask_available:
-        rivermask = np.array(f.variables['rivermask'])
+        rivermask = np.asarray(f.variables['rivermask'][:])
 
 jpk, jpj, jpi = tmask.shape
 
